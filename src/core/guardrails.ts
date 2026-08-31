@@ -17,7 +17,8 @@ export interface GuardrailRun {
 
 function runOne(name: string, command: string, root: Root): GuardrailResult {
   if (!command) return { name, command, ok: true, skipped: true };
-  const res = spawnSync(command, { cwd: root.dir, shell: true, stdio: 'inherit' });
+  // Guardrail commands (tests) run at the project root, not the litespec/ dir.
+  const res = spawnSync(command, { cwd: root.projectDir, shell: true, stdio: 'inherit' });
   return { name, command, ok: res.status === 0, skipped: false };
 }
 

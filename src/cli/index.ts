@@ -6,6 +6,7 @@ import { registerStatusCommand } from '../commands/status.js';
 import { registerDraftCommand } from '../commands/draft.js';
 import { registerGuardrailsCommand } from '../commands/guardrails.js';
 import { registerDoneCommand } from '../commands/done.js';
+import { registerInstallCommand } from '../commands/install.js';
 
 export function buildProgram(): Command {
   const program = new Command();
@@ -22,6 +23,7 @@ export function buildProgram(): Command {
   registerDraftCommand(program);
   registerGuardrailsCommand(program);
   registerDoneCommand(program);
+  registerInstallCommand(program);
 
   return program;
 }

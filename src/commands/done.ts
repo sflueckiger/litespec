@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Command } from 'commander';
-import { requireRoot } from '../core/paths.js';
+import { requireRoot, rel } from '../core/paths.js';
 import { findWork } from '../core/discover.js';
 import { readFrontmatter, writeFrontmatter } from '../core/frontmatter.js';
 import { WorkFrontmatter } from '../core/schemas.js';
@@ -45,8 +45,8 @@ export function registerDoneCommand(program: Command): void {
       writeFrontmatter(specFile, { ...fm, status: 'done' }, SPEC_BODY);
 
       // 3. Archive the working docs to done/, preserving package structure.
-      const rel = path.relative(root.wip, entry.location); // "<id>" or "<pkg>/<id>"
-      const target = path.join(root.done, rel);
+      const wipRel = path.relative(root.wip, entry.location); // "<id>" or "<pkg>/<id>"
+      const target = path.join(root.done, wipRel);
       fs.mkdirSync(path.dirname(target), { recursive: true });
       fs.renameSync(entry.location, target);
 
@@ -69,13 +69,13 @@ export function registerDoneCommand(program: Command): void {
       emit(
         ctxOf(cmd),
         `Done: ${id}\n` +
-          `  spec    -> ${path.relative(root.dir, specFile)}\n` +
-          `  archive -> ${path.relative(root.dir, target)}\n` +
+          `  spec    -> ${rel(root, specFile)}\n` +
+          `  archive -> ${rel(root, target)}\n` +
           `Fill in the Summary in the spec file.`,
         {
           id,
-          spec: path.relative(root.dir, specFile),
-          archived: path.relative(root.dir, target),
+          spec: rel(root, specFile),
+          archived: rel(root, target),
         },
       );
     });

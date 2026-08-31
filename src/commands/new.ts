@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Command } from 'commander';
-import { requireRoot, type Root } from '../core/paths.js';
+import { requireRoot, rel, type Root } from '../core/paths.js';
 import { WorkFrontmatter, PackageFrontmatter } from '../core/schemas.js';
 import { writeFrontmatter } from '../core/frontmatter.js';
 import { discover } from '../core/discover.js';
@@ -78,9 +78,9 @@ export function registerNewCommand(program: Command): void {
       // impact/todo are intentionally NOT created up front (lazy detail).
 
       writeScopefile(root);
-      emit(ctxOf(sub), `Created work ${id} at ${path.relative(root.dir, dir)}`, {
+      emit(ctxOf(sub), `Created work ${id} at ${rel(root, dir)}`, {
         id,
-        dir: path.relative(root.dir, dir),
+        dir: rel(root, dir),
       });
     });
 
@@ -100,9 +100,9 @@ export function registerNewCommand(program: Command): void {
       writeFrontmatter(path.join(dir, 'package.md'), fm, packageBody());
 
       writeScopefile(root);
-      emit(ctxOf(sub), `Created package ${id} at ${path.relative(root.dir, dir)}`, {
+      emit(ctxOf(sub), `Created package ${id} at ${rel(root, dir)}`, {
         id,
-        dir: path.relative(root.dir, dir),
+        dir: rel(root, dir),
       });
     });
 }

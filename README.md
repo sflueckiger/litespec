@@ -30,8 +30,9 @@ that index lean and the traversal lazy.
 
 - **The scopefile** — a generated index of everything, `header + one-line desc +
   link`. Read first; the source of truth is per-file frontmatter, so it never drifts.
-- **Three layers** — `doc/` (how it's built: architecture + conventions),
-  `scope/` (what's implemented: result specs), `wip/` (what's in flight).
+- **Three layers** (all under a single `litespec/` dir) — `doc/` (how it's built:
+  architecture + conventions), `scope/` (what's implemented: result specs),
+  `wip/` (what's in flight); finished work is archived to `done/`.
 - **Small works, granular by design** — big tasks are split into a *package* of
   small sibling works. Smaller work = less context per step.
 - **The small-model test** — a work is "done designing" only when a dumb
@@ -58,9 +59,13 @@ ls:done   →  promote the result spec, update docs, archive, reindex
 
 ```bash
 npm install && npm run build
-node bin/ls.js scaffold        # stand up doc/ wip/ scope/ done/ + config
+node bin/ls.js scaffold        # stand up litespec/ (doc, wip, scope, done, config)
+node bin/ls.js install         # install the /ls:* prompts into your agent (Claude Code)
 node bin/ls.js --help
 ```
+
+Everything litespec manages lives under a single `litespec/` directory (led by
+`litespec.yaml`), so it stays out of the way of your app's own files.
 
 ## License
 

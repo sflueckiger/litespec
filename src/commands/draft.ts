@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Command } from 'commander';
-import { requireRoot } from '../core/paths.js';
+import { requireRoot, rel } from '../core/paths.js';
 import { findWork } from '../core/discover.js';
 import { IMPACT_BODY, TODO_BODY } from '../core/templates.js';
 import { emit, ctxOf } from '../core/output.js';
@@ -31,8 +31,8 @@ export function registerDraftCommand(program: Command): void {
         return;
       }
       fs.writeFileSync(file, template);
-      emit(ctxOf(cmd), `Drafted ${path.relative(root.dir, file)}`, {
-        file: path.relative(root.dir, file),
+      emit(ctxOf(cmd), `Drafted ${rel(root, file)}`, {
+        file: rel(root, file),
         created: true,
       });
     });

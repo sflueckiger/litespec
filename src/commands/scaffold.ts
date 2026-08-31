@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Command } from 'commander';
-import { rootFor } from '../core/paths.js';
+import { rootFor, rel } from '../core/paths.js';
 import { CONFIG_FILE, DIRS } from '../core/schemas.js';
 import {
   CONFIG_YAML,
@@ -54,11 +54,11 @@ export function registerScaffoldCommand(program: Command): void {
 
       emit(
         ctxOf(cmd),
-        `Scaffolded litespec in ${root.dir}\n` +
+        `Scaffolded litespec in ${rel(root, root.dir)}/\n` +
           (created.length
-            ? `Created:\n${created.map((f) => `  ${path.relative(root.dir, f)}`).join('\n')}`
+            ? `Created:\n${created.map((f) => `  ${rel(root, f)}`).join('\n')}`
             : 'Nothing to create (already scaffolded).'),
-        { root: root.dir, created: created.map((f) => path.relative(root.dir, f)) },
+        { root: root.dir, created: created.map((f) => rel(root, f)) },
       );
     });
 }

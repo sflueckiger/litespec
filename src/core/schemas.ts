@@ -40,7 +40,10 @@ export const PackageFrontmatter = z.object({
 });
 export type PackageFrontmatter = z.infer<typeof PackageFrontmatter>;
 
-/** The set of directories litespec manages under the project root. */
+/** The directory (under the project root) that holds all litespec data. */
+export const LITESPEC_DIR = 'litespec';
+
+/** The set of directories litespec manages, inside LITESPEC_DIR. */
 export const DIRS = {
   doc: 'doc',
   wip: 'wip',
