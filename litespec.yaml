@@ -1,0 +1,21 @@
+# litespec configuration
+#
+# Each guardrail flag means TWO things when true:
+#   1. the test command runs during :check / :done
+#   2. the work MUST add tests of this kind that cover it (enforced in :go/:check)
+# The frameworks behind these commands are project-specific and are documented
+# in doc/testing.md (captured during onboarding).
+guardrails:
+  unit: false          # unit tests: run + require coverage for the work
+  api: false           # api/contract tests: run + require coverage
+  e2e: false           # end-to-end tests: run + require coverage
+  block_on_fail: true  # :done refuses to finalise if enabled checks fail
+
+# Commands litespec runs for each guardrail (edit to match your project).
+commands:
+  unit: ""
+  api: ""
+  e2e: ""
+
+# Apps in this project -> drive which doc/conventions/<app> get loaded.
+apps: []

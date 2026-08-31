@@ -1,11 +1,12 @@
 node_modules/
 dist/
 *.log
+*.claude/
 
-# cloned reference implementation, not part of litespec
+# references
 reference/
 
-# internal planning docs — not for the public repo
+# internal planning
 brief.md
 brief-v2.md
 BUILD.md
