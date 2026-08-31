@@ -6,6 +6,7 @@
 ## Implemented (scope)
 
 - **onboard command & prompt** — One-time setup that scaffolds litespec into a repo and interactively bootstraps docs, frameworks, and config. ([0001-onboard-command](0001-onboard-command.spec.md))
+- **Tighten convention checking in impact & todo** — Make convention/doc alignment enforced at both impact and todo creation and rigorously verified at the :check gate. ([0002-tighten-convention-checks](0002-tighten-convention-checks.spec.md))
 
 ## In flight (wip)
 
@@ -13,4 +14,4 @@ _nothing in flight_
 
 ## Archived (done)
 
-1 archived work(s) in `done/` — not listed here; ask before reading.
+2 archived work(s) in `done/` — not listed here; ask before reading.

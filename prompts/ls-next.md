@@ -22,8 +22,8 @@ the next thing.
    | status | do | then |
    |--------|----|------|
    | (none)/`ideating` | run `/ls:work` to create the brief | `briefed` |
-   | `briefed` | write **impact** → `litespec draft <id> impact`, fill HOW/HOW-NOT + exact file list (load `doc/conventions/<apps>` + `doc/architecture.md`) | `litespec status <id> designed` |
-   | `designed` | write **todo** → `litespec draft <id> todo`, split agent vs human tasks; then run `/ls:check` | `checked` on pass |
+   | `briefed` | write **impact** → `litespec draft <id> impact`, fill HOW/HOW-NOT + exact file list (load `doc/conventions/<apps>` + `doc/architecture.md`); record a short **"Conventions followed"** note citing which conventions each choice honours | `litespec status <id> designed` |
+   | `designed` | write **todo** → `litespec draft <id> todo` (load `doc/conventions/<apps>` + `doc/testing.md` so tasks — incl. coverage — match the docs), split agent vs human tasks; then run `/ls:check` | `checked` on pass |
    | `checked` | run `/ls:go` | `implemented` |
    | `implemented` | run `/ls:done` | `done` |
 

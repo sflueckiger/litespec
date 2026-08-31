@@ -13,8 +13,9 @@ One file per directive: `prompts/ls-<command>.md` (e.g. `ls-work.md`,
 Every prompt is agent-agnostic markdown with:
 - YAML frontmatter: `name` + `description` (the description says when to use it).
 - A `## Context budget` section stating exactly what the command may load.
-- Numbered `## Steps` (or mode sections) that shell out to the `ls` CLI for all
-  mechanics (`ls new`, `ls draft`, `ls status`, `ls done`, ...).
+- Numbered `## Steps` (or mode sections) that shell out to the `litespec` CLI for
+  all mechanics (`litespec new`, `litespec draft`, `litespec status`,
+  `litespec done`, ...).
 
 ## Patterns
 - **Judgement in prompts, mechanics in the CLI.** Prompts never do file moves or

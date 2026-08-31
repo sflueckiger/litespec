@@ -21,8 +21,13 @@ the work's own `impact.md` / `todo.md`. Nothing else.
    suspected `scope/<id>.spec.md`, then (if still unclear) ask to check the
    codebase. Never read ahead without the user's OK.
 
-2. **No convention violation.** The design in `impact.md` respects
-   `doc/conventions/<apps>` and `doc/architecture.md`.
+2. **No convention violation (check, don't rubber-stamp).** Open each relevant
+   `doc/conventions/<app>` (for the work's tagged apps) and the pertinent
+   `doc/architecture.md` sections, and compare the design in `impact.md`
+   **point-by-point** against them. Reject on any mismatch — name the convention
+   and the conflicting choice. Confirm impact's **"Conventions followed"** note is
+   present *and* accurate (each cited convention actually applies). If the docs are
+   silent on something the design assumes, flag it (it may be undocumented drift).
 
 3. **The small-model test (the hard gate).** `impact.md` + `todo.md` must:
    - name **exact targets** — specific files, symbols, functions — not vague areas;
