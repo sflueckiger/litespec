@@ -37,7 +37,7 @@ the work's own `impact.md` / `todo.md`. Nothing else.
 
 ## Outcome
 
-- **Pass:** `ls status <id> checked`. The work is ready for `/ls:go`.
+- **Pass:** `litespec status <id> checked`. The work is ready for `/ls:go`.
 - **Fail (under-designed):** send it back — improve `impact`/`todo`, keep status
   `designed`.
 - **Fail (too big):** it can't pass the small-model test → split it into a package

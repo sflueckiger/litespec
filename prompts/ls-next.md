@@ -11,7 +11,7 @@ the next thing.
 ## Steps
 
 1. **Find the frontier.** Read `scope/scopefile.md` (cheap, index-level) to see
-   every in-flight work and its `status`. Use `ls status <id>` if you need one.
+   every in-flight work and its `status`. Use `litespec status <id>` if you need one.
 
 2. **Disambiguate.** If **more than one** work is in flight, ask the user which to
    focus on. With one, proceed. Within a package, follow `order` to the next
@@ -22,8 +22,8 @@ the next thing.
    | status | do | then |
    |--------|----|------|
    | (none)/`ideating` | run `/ls:work` to create the brief | `briefed` |
-   | `briefed` | write **impact** → `ls draft <id> impact`, fill HOW/HOW-NOT + exact file list (load `doc/conventions/<apps>` + `doc/architecture.md`) | `ls status <id> designed` |
-   | `designed` | write **todo** → `ls draft <id> todo`, split agent vs human tasks; then run `/ls:check` | `checked` on pass |
+   | `briefed` | write **impact** → `litespec draft <id> impact`, fill HOW/HOW-NOT + exact file list (load `doc/conventions/<apps>` + `doc/architecture.md`) | `litespec status <id> designed` |
+   | `designed` | write **todo** → `litespec draft <id> todo`, split agent vs human tasks; then run `/ls:check` | `checked` on pass |
    | `checked` | run `/ls:go` | `implemented` |
    | `implemented` | run `/ls:done` | `done` |
 

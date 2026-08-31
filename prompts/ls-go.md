@@ -28,8 +28,8 @@ the specs linked from `impact`. Never the full tree, never sibling works.
 3. **Add the required tests.** For every guardrail enabled in `litespec.yaml`,
    write tests of that kind covering this change, using the framework in
    `doc/testing.md`. (This is half the meaning of an enabled guardrail.)
-4. Run `ls guardrails` and make the enabled checks pass.
+4. Run `litespec guardrails` and make the enabled checks pass.
 5. Leave **human** todo items (e.g. verification) for the user — mark them, don't
    fake them.
-6. When the agent tasks are done and guardrails pass: `ls status <id> implemented`,
+6. When the agent tasks are done and guardrails pass: `litespec status <id> implemented`,
    then suggest `/ls:done`.

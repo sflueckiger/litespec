@@ -47,11 +47,11 @@ the user opens the next level.
 
 4. **Large task → a package of sibling works:**
    - Propose the split to the user (the list of small child works) and get approval.
-   - `ls new package "<name>" --title "<title>"`, then for each child:
-     `ls new work "<child>" --package <package-id> --order <n> --apps <...>`
+   - `litespec new package "<name>" --title "<title>"`, then for each child:
+     `litespec new work "<child>" --package <package-id> --order <n> --apps <...>`
    - **Batch-write the brief for every child up front** (briefs are short & cheap).
    - Do NOT write impact/todo yet — those stay lazy, one work at a time.
 
 5. Tell the user what was created and suggest `/ls:next` to proceed.
 
-The CLI regenerates `scopefile.md` automatically after each `ls new`.
+The CLI regenerates `scopefile.md` automatically after each `litespec new`.

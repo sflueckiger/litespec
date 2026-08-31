@@ -11,7 +11,7 @@ import { registerInstallCommand } from '../commands/install.js';
 export function buildProgram(): Command {
   const program = new Command();
   program
-    .name('ls')
+    .name('litespec')
     .description('litespec — a lightweight, spec-driven workflow for AI-assisted development')
     .option('--json', 'machine-readable JSON output (for agents)', false)
     .enablePositionalOptions();

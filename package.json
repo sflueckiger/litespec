@@ -4,7 +4,7 @@
   "description": "A super lightweight, spec-driven workflow for AI-assisted development — a leaner alternative to OpenSpec that keeps context small and prevents architecture drift.",
   "type": "module",
   "bin": {
-    "ls": "./bin/ls.js"
+    "litespec": "./bin/litespec.js"
   },
   "files": [
     "dist",

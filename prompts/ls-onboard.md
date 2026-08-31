@@ -25,7 +25,7 @@ read ahead without permission.
 
 1. **Study the codebase once** — structure, apps, and patterns. (The budget
    exception.)
-2. **Scaffold** — `ls scaffold --apps <app-1,app-2,...>` (the apps you detected).
+2. **Scaffold** — `litespec scaffold --apps <app-1,app-2,...>` (the apps you detected).
 3. **Pick critical topics (opt-in, scoped — not the whole codebase).** Propose a
    checklist and let the user choose what to backfill. The checklist **is** the
    `doc/architecture.md` headings — System overview, Service layout, Interactions,
@@ -35,7 +35,7 @@ read ahead without permission.
    `doc/architecture.md` and the relevant `doc/conventions/<app>/` files from what
    the code actually does. Leave everything else marked `> _not documented yet_`.
 5. **Seed `scope/` (opt-in, OFF by default).** Only if the user opts in, record the
-   chosen critical features as initial specs (`ls new work ...`) — *not* a full
+   chosen critical features as initial specs (`litespec new work ...`) — *not* a full
    reverse-engineering. Otherwise leave `scope/` empty.
 6. **Walk `litespec.yaml` + testing frameworks step by step.** Infer guardrail
    defaults from the repo (detect existing unit/api/e2e setups and propose turning
@@ -46,7 +46,7 @@ read ahead without permission.
 
 ## Mode B — fresh / greenfield (set up from intent)
 
-1. **Scaffold** — `ls scaffold --apps <apps>` (ask which apps if unclear).
+1. **Scaffold** — `litespec scaffold --apps <apps>` (ask which apps if unclear).
 2. **Walk `litespec.yaml` + frameworks by asking, not inferring** — which apps,
    which guardrails, `block_on_fail`, and for each enabled guardrail the
    framework / how-to-run / where (recorded in `doc/testing.md`).
@@ -57,5 +57,5 @@ read ahead without permission.
 
 - Every unfilled `doc/` section stays explicitly marked `> _not documented yet_`
   so gaps are visible, not silent.
-- Run `ls index` (implicit after any `ls new`) so the scopefile reflects reality.
+- Run `litespec index` (implicit after any `litespec new`) so the scopefile reflects reality.
 - Tell the user onboarding is complete and suggest `/ls:work` (or `/ls:ideate`).

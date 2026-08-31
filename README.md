@@ -58,11 +58,17 @@ ls:done   →  promote the result spec, update docs, archive, reindex
   the CLI. This split is litespec's own token-burn strategy applied to itself.
 
 ```bash
-npm install && npm run build
-node bin/ls.js scaffold        # stand up litespec/ (doc, wip, scope, done, config)
-node bin/ls.js install         # install the /ls:* prompts into your agent (Claude Code)
-node bin/ls.js --help
+# one-time: build and put `litespec` on your PATH
+npm install && npm run build && npm link
+
+# in any project you want to use litespec in:
+litespec scaffold        # stand up litespec/ (doc, wip, scope, done, config)
+litespec install         # install the /ls:* commands into your agent (Claude Code)
+litespec --help
 ```
+
+Then run `/ls:onboard` (or `/ls:work`) in Claude Code. The shell binary is
+`litespec`; the agent slash-commands are `/ls:*`.
 
 Everything litespec manages lives under a single `litespec/` directory (led by
 `litespec.yaml`), so it stays out of the way of your app's own files.
