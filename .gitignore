@@ -1,0 +1,11 @@
+node_modules/
+dist/
+*.log
+
+# cloned reference implementation, not part of litespec
+reference/
+
+# internal planning docs — not for the public repo
+brief.md
+brief-v2.md
+BUILD.md

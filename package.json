@@ -1,0 +1,35 @@
+{
+  "name": "litespec",
+  "version": "0.0.1",
+  "description": "A super lightweight, spec-driven workflow for AI-assisted development — a leaner alternative to OpenSpec that keeps context small and prevents architecture drift.",
+  "type": "module",
+  "bin": {
+    "ls": "./bin/ls.js"
+  },
+  "files": [
+    "dist",
+    "bin",
+    "prompts"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx src/cli/index.ts",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "commander": "^14.0.0",
+    "gray-matter": "^4.0.3",
+    "yaml": "^2.6.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "vitest": "^3.0.0"
+  }
+}
