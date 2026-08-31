@@ -6,7 +6,7 @@ dist/
 # references
 reference/
 
-# internal planning
-brief.md
-brief-v2.md
-BUILD.md
+# internal planning (root-anchored: don't match work briefs like wip/*/brief.md)
+/brief.md
+/brief-v2.md
+/BUILD.md
