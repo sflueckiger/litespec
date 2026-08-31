@@ -6,16 +6,18 @@
 # The frameworks behind these commands are project-specific and are documented
 # in doc/testing.md (captured during onboarding).
 guardrails:
-  unit: false          # unit tests: run + require coverage for the work
+  unit: true           # unit tests: run + require coverage for the work (vitest)
   api: false           # api/contract tests: run + require coverage
   e2e: false           # end-to-end tests: run + require coverage
   block_on_fail: true  # :done refuses to finalise if enabled checks fail
 
 # Commands litespec runs for each guardrail (edit to match your project).
 commands:
-  unit: ""
+  unit: "npm test"
   api: ""
   e2e: ""
 
 # Apps in this project -> drive which doc/conventions/<app> get loaded.
-apps: []
+apps:
+  - cli
+  - prompts
