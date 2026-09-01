@@ -2,12 +2,14 @@
 id: 0006-notes-surfacing
 title: 'auto-capture in :done + surface in :next/:ideate'
 type: feature
-status: briefed
+status: implemented
 apps:
   - prompts
 package: 0003-notes-backlog
 order: 3
-desc: Wire the backlog into the loop so it captures and recalls automatically at the right moments.
+desc: >-
+  Wire the backlog into the loop so it captures and recalls automatically at the
+  right moments.
 ---
 ## Why
 Capture + recall only pay off if they happen at the natural decision points,

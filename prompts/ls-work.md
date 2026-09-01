@@ -40,6 +40,10 @@ the user opens the next level.
    ```
    ls new work "<short name>" --title "<title>" --type <feature|bug|change> --apps <a,b>
    ```
+   If this work is promoted from — or otherwise covers — open backlog notes, add
+   `--covers <ids>` (comma-separated `#id`s from `litespec note list`). Those notes
+   are **resolved immediately** as the work is created, so promoting a note and
+   clearing it are one act (no manual `/ls:pulse --resolve` for the promote case).
    Then write the brief body (WHY & WHAT) in the created `wip/<id>/brief.md`:
    - **Why** — the problem / motivation.
    - **What** — the result to achieve, in outcome terms (not implementation).
@@ -51,6 +55,8 @@ the user opens the next level.
      `litespec new work "<child>" --package <package-id> --order <n> --apps <...>`
    - **Batch-write the brief for every child up front** (briefs are short & cheap).
    - Do NOT write impact/todo yet — those stay lazy, one work at a time.
+   - `--covers <ids>` works on any child too — put it on the child that actually
+     delivers the covered note.
 
 5. Tell the user what was created and suggest `/ls:next` to proceed.
 

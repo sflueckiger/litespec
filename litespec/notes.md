@@ -5,10 +5,7 @@
 
 ## Follow-ups
 
-- [ ] #5 With in-flight removed from scopefile, :work in-flight-duplicate detection should use /ls:pulse or wip, not the index _(from: 0008)_
-- [ ] #3 Add a CLI-integration test for --json-everywhere (commander wiring) _(from: 0004)_
-- [ ] #2 Stamp 'Conventions followed' into IMPACT_BODY now the vitest suite exists _(from: 0002)_
-- [ ] #1 Encode guardrail coverage 'where applicable' in ls-check #4 (prompt-only works exempt) _(from: 0002)_
+- [ ] #5 litespec runs from dist/, so a src CLI change isn't live until 'npm run build' (0017's template scaffold only took effect once 0018 rebuilt). Consider folding a build into the guardrail run or the install path so the on-PATH CLI can't go stale. _(from: 0018)_
 ## Ideas
 
 - [ ] #4 Build /ls:ideate command (the natural consumer of the backlog) _(from: discussion)_

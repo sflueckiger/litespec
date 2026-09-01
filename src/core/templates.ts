@@ -113,6 +113,10 @@ export const IMPACT_BODY = `## How
 ## How not
 <!-- rejected approaches, so they aren't re-litigated -->
 
+## Conventions followed
+<!-- cite which doc/conventions/<app> + architecture.md rules each design choice
+     honours (":check" #2 verifies this is present and accurate) -->
+
 ## Files to touch
 <!-- the small, explicit list a dumb implementer can work through -->
 `;

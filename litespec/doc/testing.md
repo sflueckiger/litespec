@@ -16,6 +16,11 @@
 - **`src/commands/*`** — behaviour against a temp `litespec/` dir: `scaffold`,
   `new` (id sequencing, package validation), `status`, `draft`, `done` (spec
   promote + archive + reindex), `install`.
+- **`src/cli/*`** — the commander assembly, integration-level: drive `buildProgram`/
+  `runCli` against a temp root (`test/cli/`). Introspect that every command exposes
+  the global options (e.g. `--json` on every subcommand), and assert the dual-output
+  contract end-to-end (JSON with `--json`, human text without). `ctxOf` reads the
+  global `process.argv`, so set it per-invocation and restore in `afterEach`.
 - **`prompts/ls-*.md`** — not unit-tested; validated by review and by dogfooding
   (driving a real work through the loop).
 
@@ -23,5 +28,3 @@
 `guardrails.unit` is **on**: new CLI/core work must ship vitest coverage for its
 change (enforced by `:check`/`:done`). Prompt-only works are exempt — they touch
 no unit-testable code (the "where applicable" rule; see the onboard spec finding).
-NOTE: no `test/` suite exists yet — the first CLI work under this guardrail should
-establish it.

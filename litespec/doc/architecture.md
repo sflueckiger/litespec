@@ -18,7 +18,7 @@ The load-bearing split is **deterministic core vs. judgement**:
   `draft`, `status`, `index`, `guardrails`, `done`, `install`, `note`.
 - `src/core/*` — the reusable mechanics: `schemas` (zod), `frontmatter`,
   `discover`, `scopefile` (index generator), `config`, `guardrails`, `paths`,
-  `templates`, `output`.
+  `templates`, `output`, `debrief` (renders the `:done` audit record).
 - `bin/litespec.js` — thin launcher that imports `dist/cli/index.js`.
 - `prompts/ls-*.md` — the `/ls:*` directives (judgement); installed into an agent
   by `litespec install`.
@@ -36,13 +36,26 @@ N/A — litespec is a local CLI + files; no authentication.
 ## Persistence
 Plain files under `litespec/`, no database. **Frontmatter is the single source of
 truth**: each work/spec `.md` carries YAML frontmatter (`id`, `title`, `type`,
-`status`, `apps`, `package`, `order`, `desc`), and `scope/scopefile.md` is
+`status`, `apps`, `package`, `order`, `desc`, and optional `covers` — the backlog
+note ids the work was created to resolve), and `scope/scopefile.md` is
 *generated* from it by `litespec index` — so the index can never drift. Layout:
-`litespec/{doc,wip,scope,done}` + `litespec.yaml` + `notes.md`. Config is YAML
-parsed with the `yaml` package; frontmatter via `gray-matter`. `notes.md` is the
+`litespec/{doc,wip,scope,done}` + `litespec.yaml` + `notes.md`. On `:done` the
+archived `done/<id>/` also gets a `debrief.md` audit record (finalisation
+timestamp + per-guardrail run breakdown + transition) — deterministic sections
+written by `core/debrief.ts`, plus Recap / new-coverage sections filled by
+`/ls:done`. Config is YAML parsed with the `yaml` package; frontmatter via
+`gray-matter`. `notes.md` is the
 **backlog/parking lot** (deferred follow-ups, ideas, inputs, questions) — a
 freeform sectioned file managed by `litespec note add/list/resolve` (not
-frontmatter-based; parsed with a small regex in `core/notes.ts`).
+frontmatter-based; parsed with a small regex in `core/notes.ts`). *Actionable,
+deferred* items belong here (via `litespec note add`), not in a spec's `## Notes`
+(which is for durable knowledge about the area). The loop wires it in: `:done`
+offers to capture follow-ups into it, `:next` surfaces it when nothing is in
+flight, `/ls:work --covers <ids>` resolves the notes a new work is created to cover
+(recording them in the work's `covers:` frontmatter) so promoting and clearing are
+one act, `/ls:pulse` recalls it alongside in-flight work, and `/ls:pulse --resolve`
+reconciles it against the scopefile — interactively pruning notes already covered
+by in-flight or delivered work so recall doesn't go stale.
 
 ## External integrations
 N/A beyond npm libraries: `commander` (CLI), `zod` (schemas/validation),

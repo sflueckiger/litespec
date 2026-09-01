@@ -5,8 +5,10 @@ import { requireRoot, rel } from '../core/paths.js';
 import { findWork } from '../core/discover.js';
 import { readFrontmatter, writeFrontmatter } from '../core/frontmatter.js';
 import { WorkFrontmatter } from '../core/schemas.js';
-import { runGuardrails } from '../core/guardrails.js';
+import { runGuardrails, type GuardrailRun } from '../core/guardrails.js';
 import { writeScopefile } from '../core/scopefile.js';
+import { archivePackageIfEmptied } from '../core/archive.js';
+import { renderDebrief } from '../core/debrief.js';
 import { emit, ctxOf } from '../core/output.js';
 
 const SPEC_BODY = `## Summary
@@ -21,15 +23,16 @@ export function registerDoneCommand(program: Command): void {
     .command('done <id>')
     .description('Finalise a work: run guardrails, promote spec to scope/, archive to done/, reindex')
     .option('--skip-guardrails', 'skip the guardrail run (use with care)', false)
-    .action((id: string, opts: { skipGuardrails: boolean }, cmd: Command) => {
+    .action(async (id: string, opts: { skipGuardrails: boolean }, cmd: Command) => {
       const root = requireRoot();
       const entry = findWork(root, id);
       if (!entry) throw new Error(`No work found with id: ${id}`);
       if (entry.layer !== 'wip') throw new Error(`Work ${id} is not in wip/ (it is ${entry.layer}).`);
 
-      // 1. Guardrails.
+      // 1. Guardrails. Keep the run for the debrief; null means it was skipped.
+      let run: GuardrailRun | null = null;
       if (!opts.skipGuardrails) {
-        const run = runGuardrails(root);
+        run = await runGuardrails(root);
         if (run.blocked) {
           throw new Error(
             `Guardrails failed and block_on_fail is on. Fix them or re-run with --skip-guardrails.`,
@@ -51,31 +54,37 @@ export function registerDoneCommand(program: Command): void {
       fs.renameSync(entry.location, target);
 
       // 4. If this emptied a package in wip/, archive the package too.
-      const wipParent = path.dirname(entry.location);
-      if (wipParent !== root.wip && fs.existsSync(path.join(wipParent, 'package.md'))) {
-        const remainingChildren = fs
-          .readdirSync(wipParent, { withFileTypes: true })
-          .some((d) => d.isDirectory());
-        if (!remainingChildren) {
-          const pkgTarget = path.join(root.done, path.relative(root.wip, wipParent));
-          fs.mkdirSync(path.dirname(pkgTarget), { recursive: true });
-          fs.renameSync(wipParent, pkgTarget);
-        }
-      }
+      archivePackageIfEmptied(root, entry.location);
 
       // 5. Reindex.
       writeScopefile(root);
+
+      // 6. Write the audit debrief into the archived dir.
+      const debriefFile = path.join(target, 'debrief.md');
+      fs.writeFileSync(
+        debriefFile,
+        renderDebrief({
+          id,
+          fm,
+          finalisedAt: new Date().toISOString(),
+          guardrails: run,
+          specPath: rel(root, specFile),
+          archivePath: rel(root, target),
+        }),
+      );
 
       emit(
         ctxOf(cmd),
         `Done: ${id}\n` +
           `  spec    -> ${rel(root, specFile)}\n` +
           `  archive -> ${rel(root, target)}\n` +
-          `Fill in the Summary in the spec file.`,
+          `  debrief -> ${rel(root, debriefFile)}\n` +
+          `Fill in the Summary in the spec, and the Recap + new-coverage in the debrief.`,
         {
           id,
           spec: rel(root, specFile),
           archived: rel(root, target),
+          debrief: rel(root, debriefFile),
         },
       );
     });

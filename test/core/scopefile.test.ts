@@ -17,6 +17,16 @@ function spec(id: string, title: string, extra: Record<string, unknown> = {}) {
   );
 }
 
+function wipWork(id: string, title: string, status: string) {
+  const dir = path.join(root.wip, id);
+  fs.mkdirSync(dir, { recursive: true });
+  writeFrontmatter(
+    path.join(dir, 'brief.md'),
+    { id, title, type: 'feature', status, apps: [], desc: `${title} desc` },
+    '## Why\n',
+  );
+}
+
 function wipChild(pkg: string, id: string, title: string, order: number, status = 'briefed') {
   const dir = path.join(root.wip, pkg, id);
   fs.mkdirSync(dir, { recursive: true });
@@ -33,6 +43,17 @@ function packageManifest(id: string, title: string) {
   writeFrontmatter(path.join(dir, 'package.md'), { id, title, desc: `${title} desc` }, '## Goal\n');
 }
 
+/** The `## Section` heading a line containing `needle` falls under. */
+function sectionOf(out: string, needle: string): string | null {
+  let current: string | null = null;
+  for (const line of out.split('\n')) {
+    const m = line.match(/^## (.+)$/);
+    if (m) current = m[1];
+    else if (line.includes(needle)) return current;
+  }
+  return null;
+}
+
 beforeEach(() => {
   tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'litespec-scope-'));
   root = rootFor(tmp);
@@ -44,42 +65,55 @@ afterEach(() => {
   fs.rmSync(tmp, { recursive: true, force: true });
 });
 
-describe('scopefile — flat, implemented-only list', () => {
-  it('lists implemented works + partial package, and omits in-flight', () => {
-    // standalone done work
-    spec('0001-alpha', 'Alpha');
-    // a package with one done child (spec) and one in-flight child (wip)
-    packageManifest('0003-bundle', 'Bundle');
-    spec('0004-first', 'First', { package: '0003-bundle', order: 1 });
-    wipChild('0003-bundle', '0005-second', 'Second', 2);
+describe('scopefile — Backlog / Ready / In progress / Done', () => {
+  it('buckets each work by status, and in-flight work now appears', () => {
+    wipWork('0001-back', 'Backlogged', 'briefed');
+    wipWork('0002-ready', 'Readied', 'checked');
+    wipWork('0003-prog', 'Progressing', 'implemented');
+    spec('0004-done', 'Doner');
 
     const out = writeScopefile(root);
 
-    // standalone implemented work
-    expect(out).toMatch(/- \*\*0001-alpha\*\* Alpha —/);
-    // package listed once, marked partial (1 of 2 children done)
-    expect(out).toMatch(/- 📦 \*\*0003-bundle\*\* Bundle —.*_partial implementation_/);
-    // finished child annotated as part of its package
-    expect(out).toMatch(/- \*\*0004-first\*\* First —.*_part of 0003-bundle_/);
-    // in-flight child does NOT appear anywhere
-    expect(out).not.toContain('Second');
-    expect(out).not.toContain('0005-second');
-    // no section headers / progress fractions in the flat model
-    expect(out).not.toContain('## Packages');
-    expect(out).not.toContain('## In flight');
-    expect(out).not.toMatch(/\d+\/\d+ done/);
+    expect(sectionOf(out, '0001-back')).toBe('Backlog');
+    expect(sectionOf(out, '0002-ready')).toBe('Ready');
+    expect(sectionOf(out, '0003-prog')).toBe('In progress');
+    expect(sectionOf(out, '0004-done')).toBe('Done');
+    // in-flight work (the 0008 reversal) is present with its status annotated
+    expect(out).toMatch(/- \*\*0001-back\*\* Backlogged —.*_briefed_/);
   });
 
-  it('marks a fully-done package complete', () => {
-    packageManifest('0002-duo', 'Duo');
-    spec('0003-a', 'A', { package: '0002-duo', order: 1 });
-    spec('0004-b', 'B', { package: '0002-duo', order: 2 });
+  it('places a partial package in In progress and its children in their own sections', () => {
+    packageManifest('0010-bundle', 'Bundle');
+    spec('0011-a', 'A', { package: '0010-bundle', order: 1 }); // done child
+    wipChild('0010-bundle', '0012-b', 'B', 2, 'briefed'); // in-flight child
+
     const out = writeScopefile(root);
-    expect(out).toMatch(/- 📦 \*\*0002-duo\*\* Duo —.*_complete_/);
+
+    expect(sectionOf(out, '📦 **0010-bundle**')).toBe('In progress');
+    expect(out).toMatch(/- 📦 \*\*0010-bundle\*\* Bundle —.*_partial implementation_/);
+    expect(sectionOf(out, '0011-a')).toBe('Done');
+    expect(sectionOf(out, '0012-b')).toBe('Backlog');
+    expect(out).toMatch(/- \*\*0012-b\*\* B —.*_part of 0010-bundle_/);
   });
 
-  it('handles an empty project', () => {
+  it('marks a fully-finished package complete under Done', () => {
+    packageManifest('0020-duo', 'Duo');
+    spec('0021-x', 'X', { package: '0020-duo', order: 1 });
+    spec('0022-y', 'Y', { package: '0020-duo', order: 2 });
+
     const out = writeScopefile(root);
-    expect(out).toContain('_nothing implemented yet_');
+
+    expect(sectionOf(out, '📦 **0020-duo**')).toBe('Done');
+    expect(out).toMatch(/- 📦 \*\*0020-duo\*\* Duo —.*_complete_/);
+  });
+
+  it('renders all four headers with _none_ for an empty project', () => {
+    const out = writeScopefile(root);
+
+    expect(out).toContain('## Backlog');
+    expect(out).toContain('## Ready');
+    expect(out).toContain('## In progress');
+    expect(out).toContain('## Done');
+    expect(out.match(/_none_/g)).toHaveLength(4);
   });
 });
