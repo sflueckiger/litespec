@@ -2,12 +2,14 @@
 id: 0005-pulse-skill
 title: '/ls:pulse recall skill'
 type: feature
-status: briefed
+status: implemented
 apps:
   - prompts
 package: 0003-notes-backlog
 order: 2
-desc: A recall skill that shows where the project stands plus the backlog, so notes aren't write-only.
+desc: >-
+  A recall skill that shows where the project stands plus the backlog, so notes
+  aren't write-only.
 ---
 ## Why
 A backlog nobody reads is useless — the exact anti-pattern litespec fights. Recall

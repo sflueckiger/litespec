@@ -7,9 +7,9 @@ export function registerGuardrailsCommand(program: Command): void {
   program
     .command('guardrails')
     .description('Run the guardrails enabled in litespec.yaml')
-    .action((_opts, cmd: Command) => {
+    .action(async (_opts, cmd: Command) => {
       const root = requireRoot();
-      const run = runGuardrails(root);
+      const run = await runGuardrails(root);
       const summary = run.results
         .map((r) => `  ${r.skipped ? '·' : r.ok ? '✓' : '✗'} ${r.name}${r.skipped ? ' (no command configured)' : ''}`)
         .join('\n');

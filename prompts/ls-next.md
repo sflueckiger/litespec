@@ -13,9 +13,12 @@ the next thing.
 1. **Find the frontier.** Read `scope/scopefile.md` (cheap, index-level) to see
    every in-flight work and its `status`. Use `litespec status <id>` if you need one.
 
-2. **Disambiguate.** If **more than one** work is in flight, ask the user which to
-   focus on. With one, proceed. Within a package, follow `order` to the next
-   unfinished child unless told otherwise.
+2. **Disambiguate.** If **nothing** is in flight, surface the backlog
+   (`litespec note list`) and offer to promote an item into a work via `/ls:work`
+   (or `/ls:pulse` for the full picture), then stop. If **more than one** work is in
+   flight, ask the user which to focus on. With one, proceed. Within a package,
+   follow `order` to the next unfinished child unless told otherwise.
+   (Future: `/ls:ideate` will consume captured ideas.)
 
 3. **Run the next step** based on the chosen work's `status`, then update status:
 

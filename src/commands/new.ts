@@ -5,6 +5,7 @@ import { requireRoot, rel, type Root } from '../core/paths.js';
 import { WorkFrontmatter, PackageFrontmatter } from '../core/schemas.js';
 import { writeFrontmatter } from '../core/frontmatter.js';
 import { discover } from '../core/discover.js';
+import { readNotes, resolveNote } from '../core/notes.js';
 import { writeScopefile } from '../core/scopefile.js';
 import { BRIEF_BODY, IMPACT_BODY, TODO_BODY, packageBody } from '../core/templates.js';
 import { emit, ctxOf } from '../core/output.js';
@@ -43,11 +44,26 @@ export function registerNewCommand(program: Command): void {
     .option('--apps <apps>', 'comma-separated apps this work touches', '')
     .option('--package <id>', 'place under an existing package')
     .option('--order <n>', 'order within the package', (v) => parseInt(v, 10))
+    .option('--covers <ids>', 'comma-separated backlog note #ids this work covers (resolved now)', '')
     .action((name: string, opts, sub: Command) => {
       const root = requireRoot();
       const slug = slugify(name);
       const id = nextId(root, slug);
       const apps = opts.apps.split(',').map((a: string) => a.trim()).filter(Boolean);
+      const covers = opts.covers
+        .split(',')
+        .map((s: string) => parseInt(s.trim(), 10))
+        .filter((n: number) => !Number.isNaN(n));
+
+      // Validate covered note ids exist before writing anything, so a bad id fails
+      // cleanly rather than half-creating the work.
+      if (covers.length) {
+        const existing = new Set(readNotes(root).map((n) => n.id));
+        const missing = covers.filter((n: number) => !existing.has(n));
+        if (missing.length) {
+          throw new Error(`No note(s) found: ${missing.map((n: number) => `#${n}`).join(', ')}`);
+        }
+      }
 
       if (opts.package) {
         const pkgFile = path.join(root.wip, opts.package, 'package.md');
@@ -73,14 +89,23 @@ export function registerNewCommand(program: Command): void {
         package: opts.package,
         order: opts.order,
         desc: '',
+        covers: covers.length ? covers : undefined,
       });
       writeFrontmatter(path.join(dir, 'brief.md'), fm, BRIEF_BODY);
       // impact/todo are intentionally NOT created up front (lazy detail).
 
+      // Resolve the covered notes immediately — promoting a note and clearing it is
+      // a single act (see 0018). Validated above, so these won't throw.
+      covers.forEach((nid: number) => resolveNote(root, nid));
+
       writeScopefile(root);
-      emit(ctxOf(sub), `Created work ${id} at ${rel(root, dir)}`, {
+      const resolvedLine = covers.length
+        ? `\n  resolved notes: ${covers.map((n: number) => `#${n}`).join(', ')}`
+        : '';
+      emit(ctxOf(sub), `Created work ${id} at ${rel(root, dir)}${resolvedLine}`, {
         id,
         dir: rel(root, dir),
+        covers,
       });
     });
 

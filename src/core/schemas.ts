@@ -29,6 +29,7 @@ export const WorkFrontmatter = z.object({
   package: z.string().optional(),
   order: z.number().int().optional(),
   desc: z.string().default(''),
+  covers: z.array(z.number().int()).optional(), // backlog note #ids this work was created to cover
 });
 export type WorkFrontmatter = z.infer<typeof WorkFrontmatter>;
 

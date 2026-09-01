@@ -35,10 +35,15 @@ the work's own `impact.md` / `todo.md`. Nothing else.
    - contain **no open decisions** left for `:go` (all design is made here);
    - have **atomic, ordered** todo steps.
 
-4. **Test coverage is planned.** For every guardrail enabled in `litespec.yaml`
-   (`unit` / `api` / `e2e`), `todo.md` must include a task to add tests of that
-   kind covering this work, written with the framework recorded in
-   `doc/testing.md`. A guardrail with no coverage task fails the gate.
+4. **Test coverage is planned (where applicable).** For every guardrail enabled in
+   `litespec.yaml` (`unit` / `api` / `e2e`) **whose kind of code this work actually
+   touches**, `todo.md` must include a task to add tests of that kind covering this
+   work, written with the framework recorded in `doc/testing.md`. Such a guardrail
+   with no coverage task fails the gate.
+   - **Exemption:** a work that touches no guardrail-testable code — e.g. a
+     prompt-only work (`apps:` is `prompts` only, no `src/` changes) — is exempt and
+     passes #4 on that basis. `todo.md` must *state* the exemption (don't silently
+     skip). See `doc/testing.md` (source of truth) for the "where applicable" rule.
 
 ## Outcome
 
