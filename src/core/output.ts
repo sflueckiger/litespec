@@ -11,7 +11,11 @@ export function emit(ctx: Ctx, human: string, data: unknown): void {
   }
 }
 
-/** Read the global --json flag off commander's option store. */
-export function ctxOf(cmd: { optsWithGlobals: () => Record<string, unknown> }): Ctx {
-  return { json: Boolean(cmd.optsWithGlobals().json) };
+/**
+ * Read the global --json flag. It's a simple position-independent boolean, so we
+ * read argv directly — commander only recognises a parent option *before* the
+ * subcommand, but agents naturally put --json at the end.
+ */
+export function ctxOf(_cmd?: unknown): Ctx {
+  return { json: process.argv.includes('--json') };
 }

@@ -15,7 +15,7 @@ first and opens full docs only when needed (progressive disclosure).
 The load-bearing split is **deterministic core vs. judgement**:
 - `src/cli/index.ts` — Commander wiring + global `--json`; registers each command.
 - `src/commands/*` — one `registerXCommand(program)` per file: `scaffold`, `new`,
-  `draft`, `status`, `index`, `guardrails`, `done`, `install`.
+  `draft`, `status`, `index`, `guardrails`, `done`, `install`, `note`.
 - `src/core/*` — the reusable mechanics: `schemas` (zod), `frontmatter`,
   `discover`, `scopefile` (index generator), `config`, `guardrails`, `paths`,
   `templates`, `output`.
@@ -38,8 +38,11 @@ Plain files under `litespec/`, no database. **Frontmatter is the single source o
 truth**: each work/spec `.md` carries YAML frontmatter (`id`, `title`, `type`,
 `status`, `apps`, `package`, `order`, `desc`), and `scope/scopefile.md` is
 *generated* from it by `litespec index` — so the index can never drift. Layout:
-`litespec/{doc,wip,scope,done}` + `litespec.yaml`. Config is YAML parsed with the
-`yaml` package; frontmatter via `gray-matter`.
+`litespec/{doc,wip,scope,done}` + `litespec.yaml` + `notes.md`. Config is YAML
+parsed with the `yaml` package; frontmatter via `gray-matter`. `notes.md` is the
+**backlog/parking lot** (deferred follow-ups, ideas, inputs, questions) — a
+freeform sectioned file managed by `litespec note add/list/resolve` (not
+frontmatter-based; parsed with a small regex in `core/notes.ts`).
 
 ## External integrations
 N/A beyond npm libraries: `commander` (CLI), `zod` (schemas/validation),

@@ -7,6 +7,7 @@ import { registerDraftCommand } from '../commands/draft.js';
 import { registerGuardrailsCommand } from '../commands/guardrails.js';
 import { registerDoneCommand } from '../commands/done.js';
 import { registerInstallCommand } from '../commands/install.js';
+import { registerNoteCommand } from '../commands/note.js';
 
 export function buildProgram(): Command {
   const program = new Command();
@@ -24,8 +25,21 @@ export function buildProgram(): Command {
   registerGuardrailsCommand(program);
   registerDoneCommand(program);
   registerInstallCommand(program);
+  registerNoteCommand(program);
 
+  // Make --json recognised at every level so it can appear after subcommands.
+  addJsonEverywhere(program);
   return program;
+}
+
+/** Register --json on every subcommand (root already has it) so it's never "unknown". */
+function addJsonEverywhere(cmd: Command): void {
+  for (const sub of cmd.commands) {
+    if (!sub.options.some((o) => o.long === '--json')) {
+      sub.option('--json', 'machine-readable JSON output (for agents)');
+    }
+    addJsonEverywhere(sub);
+  }
 }
 
 export async function runCli(argv: string[]): Promise<void> {

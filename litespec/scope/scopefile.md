@@ -7,10 +7,14 @@
 
 - **onboard command & prompt** — One-time setup that scaffolds litespec into a repo and interactively bootstraps docs, frameworks, and config. ([0001-onboard-command](0001-onboard-command.spec.md))
 - **Tighten convention checking in impact & todo** — Make convention/doc alignment enforced at both impact and todo creation and rigorously verified at the :check gate. ([0002-tighten-convention-checks](0002-tighten-convention-checks.spec.md))
+- **notes.md + litespec note add/list/resolve (+ vitest suite)** — The notes.md parking lot and the CLI to manage it, with the first vitest tests. ([0004-notes-cli](0004-notes-cli.spec.md))
 
 ## In flight (wip)
 
-_nothing in flight_
+
+### 📦 Notes backlog: capture + recall deferred ideas/follow-ups — A committed parking lot (litespec/notes.md) for deferred follow-ups, ideas, inputs & questions — captured cheaply, recalled deliberately. (`0003-notes-backlog`)
+- `briefed` **/ls:pulse recall skill** — A recall skill that shows where the project stands plus the backlog, so notes aren't write-only. ([0005-pulse-skill](../wip/0003-notes-backlog/0005-pulse-skill))
+- `briefed` **auto-capture in :done + surface in :next/:ideate** — Wire the backlog into the loop so it captures and recalls automatically at the right moments. ([0006-notes-surfacing](../wip/0003-notes-backlog/0006-notes-surfacing))
 
 ## Archived (done)
 

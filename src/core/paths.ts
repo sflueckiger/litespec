@@ -8,6 +8,7 @@ export interface Root {
   /** The litespec/ data directory (contains litespec.yaml + doc/wip/scope/done). */
   dir: string;
   config: string;
+  notes: string;
   doc: string;
   wip: string;
   scope: string;
@@ -20,6 +21,7 @@ function toRoot(projectDir: string): Root {
     projectDir,
     dir,
     config: path.join(dir, CONFIG_FILE),
+    notes: path.join(dir, 'notes.md'),
     doc: path.join(dir, DIRS.doc),
     wip: path.join(dir, DIRS.wip),
     scope: path.join(dir, DIRS.scope),

@@ -5,6 +5,7 @@ import { rootFor, rel } from '../core/paths.js';
 import { CONFIG_FILE, DIRS } from '../core/schemas.js';
 import {
   CONFIG_YAML,
+  NOTES_MD,
   ARCHITECTURE_MD,
   TESTING_MD,
   conventionsMd,
@@ -35,6 +36,9 @@ export function registerScaffoldCommand(program: Command): void {
 
       // Config + root marker.
       writeIfMissing(root.config, CONFIG_YAML, created);
+
+      // Notes backlog.
+      writeIfMissing(root.notes, NOTES_MD, created);
 
       // doc/ skeleton.
       writeIfMissing(path.join(root.doc, 'architecture.md'), ARCHITECTURE_MD, created);

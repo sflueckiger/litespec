@@ -23,6 +23,20 @@ commands:
 apps: []
 `;
 
+export const NOTES_MD = `# notes — litespec parking lot
+
+> Deferred items captured during work — not urgent, not forgotten.
+> Recall with \`/ls:pulse\`. Managed by \`litespec note add/list/resolve\`.
+
+## Follow-ups
+
+## Ideas
+
+## Inputs
+
+## Questions
+`;
+
 export const ARCHITECTURE_MD = `# Architecture
 
 ## System overview
