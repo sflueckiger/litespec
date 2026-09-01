@@ -88,6 +88,26 @@ export function discover(root: Root): Discovery {
   };
 }
 
+export interface PackageManifest {
+  fm: PackageFrontmatter;
+  location: string;
+  layer: 'wip' | 'done';
+}
+
+/** Every package.md across wip/ and done/ (a package moves from wip to done when archived). */
+export function listPackageManifests(root: Root): PackageManifest[] {
+  const out: PackageManifest[] = [];
+  for (const layer of ['wip', 'done'] as const) {
+    for (const dir of listDirs(root[layer])) {
+      const pkgFile = path.join(dir, 'package.md');
+      if (!fs.existsSync(pkgFile)) continue;
+      const { data } = readFrontmatter(pkgFile, PackageFrontmatter);
+      out.push({ fm: data, location: dir, layer });
+    }
+  }
+  return out;
+}
+
 /** Flat list of every work across all layers (package children included). */
 export function allWorks(d: Discovery): WorkEntry[] {
   return [...d.wip, ...d.done, ...d.specs, ...d.packages.flatMap((p) => p.children)];
