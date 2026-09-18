@@ -1,4 +1,5 @@
 import { Command } from 'commander';
+import { pathToFileURL } from 'node:url';
 import { registerScaffoldCommand } from '../commands/scaffold.js';
 import { registerNewCommand } from '../commands/new.js';
 import { registerIndexCommand } from '../commands/index.js';
@@ -46,4 +47,14 @@ function addJsonEverywhere(cmd: Command): void {
 
 export async function runCli(argv: string[]): Promise<void> {
   await buildProgram().parseAsync(argv);
+}
+
+// Run the CLI when this module is the executed entry point (dev: `tsx
+// src/cli/index.ts`, or the bin launcher's source path). No-op when imported
+// (tests, or the bin's compiled-dist path).
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  runCli(process.argv).catch((err) => {
+    console.error(err instanceof Error ? err.message : String(err));
+    process.exit(1);
+  });
 }
