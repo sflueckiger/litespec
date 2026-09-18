@@ -25,7 +25,11 @@ The load-bearing split is **deterministic core vs. judgement**:
   installed-filename mapping, a `render` overlay that adapts the canonical prompt to
   that agent's dialect, and `detect` signals; `detectAgents(projectDir)` returns the
   agents whose signals are present, for onboarding to propose a target).
-- `bin/litespec.js` — thin launcher that imports `dist/cli/index.js`.
+- `bin/litespec.js` — thin launcher. In a dev checkout (`src/` + `tsx` present) it
+  runs the CLI straight from source via `tsx` so edits are always live (no stale
+  `dist/`); a published install (dist only) imports `dist/cli/index.js`.
+  `src/cli/index.ts` self-runs when it is the entry point (guarded), which also
+  powers `npm run dev`.
 - `prompts/ls-*.md` — the `/ls:*` directives (judgement); installed into an agent
   by `litespec install`.
 
