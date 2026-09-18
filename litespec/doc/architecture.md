@@ -15,10 +15,16 @@ first and opens full docs only when needed (progressive disclosure).
 The load-bearing split is **deterministic core vs. judgement**:
 - `src/cli/index.ts` — Commander wiring + global `--json`; registers each command.
 - `src/commands/*` — one `registerXCommand(program)` per file: `scaffold`, `new`,
-  `draft`, `status`, `index`, `guardrails`, `done`, `install`, `note`.
+  `draft`, `status`, `index`, `guardrails`, `done`, `install`, `note`, `agents`
+  (`agents detect` reports which agents a repo shows signals for). `scaffold
+  --agents <list>` persists the chosen target agent(s) into `litespec.yaml`.
 - `src/core/*` — the reusable mechanics: `schemas` (zod), `frontmatter`,
   `discover`, `scopefile` (index generator), `config`, `guardrails`, `paths`,
-  `templates`, `output`, `debrief` (renders the `:done` audit record).
+  `templates`, `output`, `debrief` (renders the `:done` audit record), `agents`
+  (the agent registry: one entry per supported AI, holding its command dir,
+  installed-filename mapping, a `render` overlay that adapts the canonical prompt to
+  that agent's dialect, and `detect` signals; `detectAgents(projectDir)` returns the
+  agents whose signals are present, for onboarding to propose a target).
 - `bin/litespec.js` — thin launcher that imports `dist/cli/index.js`.
 - `prompts/ls-*.md` — the `/ls:*` directives (judgement); installed into an agent
   by `litespec install`.
@@ -27,8 +33,15 @@ The load-bearing split is **deterministic core vs. judgement**:
 Prompts never do file moves or index regeneration by hand — they **call the CLI**
 (`litespec new`, `litespec draft`, `litespec status`, `litespec done`, ...) and read
 its `--json` output for structured data. The CLI writes files + regenerates
-`scopefile.md`; the agent decides *what* to do. `litespec install` copies the
-prompts into `.claude/commands/ls/<name>.md` so they're invocable as `/ls:<name>`.
+`scopefile.md`; the agent decides *what* to do. `litespec install` targets the
+agent(s) in `litespec.yaml` `agents:` (an explicit `--agent <list>` overrides; no
+litespec project → Claude) and, for each agent and each canonical `prompts/ls-*.md`,
+writes `agent.render(content)` into that agent's command dir via the `core/agents`
+registry (Claude → `.claude/commands/ls/<name>.md`, invocable as `/ls:<name>`;
+render is identity for Claude). Adding a new agent is adding a registry entry — see
+[adding-an-agent.md](./adding-an-agent.md). `/ls:onboard` ties this together: it runs `litespec agents detect` to propose the
+target agent(s), confirms with the user, persists them via `litespec scaffold
+--agents`, and finishes with `litespec install`.
 
 ## Auth
 N/A — litespec is a local CLI + files; no authentication.
@@ -44,7 +57,9 @@ archived `done/<id>/` also gets a `debrief.md` audit record (finalisation
 timestamp + per-guardrail run breakdown + transition) — deterministic sections
 written by `core/debrief.ts`, plus Recap / new-coverage sections filled by
 `/ls:done`. Config is YAML parsed with the `yaml` package; frontmatter via
-`gray-matter`. `notes.md` is the
+`gray-matter`. `litespec.yaml` also carries `agents:` — the target agent id(s) the
+repo is optimised for (defaults to `[claude]` when absent); the set of *known*
+agents is owned by the agent registry, not the config schema. `notes.md` is the
 **backlog/parking lot** (deferred follow-ups, ideas, inputs, questions) — a
 freeform sectioned file managed by `litespec note add/list/resolve` (not
 frontmatter-based; parsed with a small regex in `core/notes.ts`). *Actionable,

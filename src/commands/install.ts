@@ -3,6 +3,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Command } from 'commander';
 import { emit, ctxOf } from '../core/output.js';
+import { getAgent, knownAgentIds, type AgentTarget } from '../core/agents.js';
+import { findRoot } from '../core/paths.js';
+import { readConfig } from '../core/config.js';
 
 /** Locate the `prompts/` dir shipped with the litespec package. */
 function packagePromptsDir(): string {
@@ -12,62 +15,64 @@ function packagePromptsDir(): string {
   return path.resolve(here, '..', '..', 'prompts');
 }
 
-interface Target {
-  /** Directory the prompts are copied into, relative to the project. */
-  dir: (project: string) => string;
-  /** Map a prompt filename (ls-onboard.md) to its installed filename. */
-  rename: (file: string) => string;
-  note: string;
-}
-
 /**
- * Supported agents. Claude Code reads slash commands from
- * `.claude/commands/<ns>/<name>.md`, invoked as `/<ns>:<name>` — so
- * `ls-onboard.md` installs to `.claude/commands/ls/onboard.md` -> `/ls:onboard`.
+ * Which agents to install for: an explicit `--agent` list overrides; otherwise the
+ * `agents:` set in litespec.yaml; otherwise (no litespec project) today's default.
+ * Validates every id up front so an unknown one installs nothing.
  */
-const TARGETS: Record<string, Target> = {
-  claude: {
-    dir: (project) => path.join(project, '.claude', 'commands', 'ls'),
-    rename: (file) => file.replace(/^ls-/, ''),
-    note: 'Invoke as /ls:<name> in Claude Code.',
-  },
-};
+function resolveAgents(flag: string | undefined, project: string): AgentTarget[] {
+  let ids: string[];
+  if (flag) {
+    ids = flag.split(',').map((s) => s.trim()).filter(Boolean);
+  } else {
+    const root = findRoot(project);
+    ids = root ? readConfig(root).agents : ['claude'];
+  }
+  if (ids.length === 0) {
+    throw new Error(`No agents to install for. Set 'agents:' in litespec.yaml or pass --agent.`);
+  }
+  return ids.map(getAgent);
+}
 
 export function registerInstallCommand(program: Command): void {
   program
     .command('install')
-    .description('Install the /ls:* prompts into an agent (default: claude)')
-    .option('--agent <agent>', `target agent: ${Object.keys(TARGETS).join(', ')}`, 'claude')
+    .description('Install the /ls:* prompts into the configured agent(s)')
+    .option(
+      '--agent <agents>',
+      `comma-separated target agents: ${knownAgentIds().join(', ')} (default: agents in litespec.yaml, else claude)`,
+    )
     .option('--dir <dir>', 'project dir to install into', process.cwd())
-    .action((opts: { agent: string; dir: string }, cmd: Command) => {
-      const target = TARGETS[opts.agent];
-      if (!target) {
-        throw new Error(
-          `Unknown agent "${opts.agent}". Supported: ${Object.keys(TARGETS).join(', ')}`,
-        );
-      }
+    .action((opts: { agent?: string; dir: string }, cmd: Command) => {
       const project = path.resolve(opts.dir);
+      const agents = resolveAgents(opts.agent, project);
       const src = packagePromptsDir();
       const prompts = fs
         .readdirSync(src)
         .filter((f) => f.startsWith('ls-') && f.endsWith('.md'));
       if (prompts.length === 0) throw new Error(`No prompts found in ${src}`);
 
-      const destDir = target.dir(project);
-      fs.mkdirSync(destDir, { recursive: true });
-      const installed: string[] = [];
-      for (const file of prompts) {
-        const dest = path.join(destDir, target.rename(file));
-        fs.copyFileSync(path.join(src, file), dest);
-        installed.push(path.relative(project, dest));
-      }
+      const results = agents.map((agent) => {
+        const destDir = path.join(project, agent.commandDir);
+        fs.mkdirSync(destDir, { recursive: true });
+        const installed = prompts.map((file) => {
+          const dest = path.join(destDir, agent.installedName(file));
+          fs.writeFileSync(dest, agent.render(fs.readFileSync(path.join(src, file), 'utf8')));
+          return path.relative(project, dest);
+        });
+        return { id: agent.id, note: agent.note, installed };
+      });
 
-      emit(
-        ctxOf(cmd),
-        `Installed ${installed.length} prompt(s) for ${opts.agent}:\n` +
-          installed.map((f) => `  ${f}`).join('\n') +
-          `\n${target.note}`,
-        { agent: opts.agent, installed },
-      );
+      const human = results
+        .map(
+          ({ id, note, installed }) =>
+            `Installed ${installed.length} prompt(s) for ${id}:\n` +
+            installed.map((f) => `  ${f}`).join('\n') +
+            `\n${note}`,
+        )
+        .join('\n\n');
+      emit(ctxOf(cmd), human, {
+        agents: results.map(({ id, installed }) => ({ agent: id, installed })),
+      });
     });
 }

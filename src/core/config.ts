@@ -22,6 +22,11 @@ export const Config = z.object({
     })
     .default({}),
   apps: z.array(z.string()).default([]),
+  // The repo's target agent id(s) — which AI litespec is optimised for. Default
+  // preserves today's single-Claude behaviour when the key is absent. Validation
+  // that each id is a *known* agent is deferred to the registry (0022/0023); the
+  // schema stays permissive here so config isn't a second source of agent truth.
+  agents: z.array(z.string()).default(['claude']),
 });
 export type Config = z.infer<typeof Config>;
 

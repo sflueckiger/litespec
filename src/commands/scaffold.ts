@@ -4,7 +4,7 @@ import type { Command } from 'commander';
 import { rootFor, rel } from '../core/paths.js';
 import { CONFIG_FILE, DIRS } from '../core/schemas.js';
 import {
-  CONFIG_YAML,
+  configYaml,
   NOTES_MD,
   ARCHITECTURE_MD,
   TESTING_MD,
@@ -25,7 +25,8 @@ export function registerScaffoldCommand(program: Command): void {
     .command('scaffold [dir]')
     .description('Create the litespec directory structure and config')
     .option('--apps <apps>', 'comma-separated app names for conventions', '')
-    .action((dir: string | undefined, opts: { apps: string }, cmd: Command) => {
+    .option('--agents <agents>', 'comma-separated target agents to optimise for', '')
+    .action((dir: string | undefined, opts: { apps: string; agents: string }, cmd: Command) => {
       const root = rootFor(dir ?? process.cwd());
       const created: string[] = [];
 
@@ -34,8 +35,9 @@ export function registerScaffoldCommand(program: Command): void {
         fs.mkdirSync(path.join(root.dir, d), { recursive: true });
       }
 
-      // Config + root marker.
-      writeIfMissing(root.config, CONFIG_YAML, created);
+      // Config + root marker. Persist the chosen agent(s) (default: claude).
+      const agentList = opts.agents.split(',').map((a) => a.trim()).filter(Boolean);
+      writeIfMissing(root.config, configYaml(agentList.length ? agentList : ['claude']), created);
 
       // Notes backlog.
       writeIfMissing(root.notes, NOTES_MD, created);
