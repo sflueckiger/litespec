@@ -1,6 +1,9 @@
 /** Markdown/skeleton templates. Kept as strings (no template engine). */
 
-export const CONFIG_YAML = `# litespec configuration
+/** The generated litespec.yaml, with the target agent(s) baked in. */
+export function configYaml(agents: string[]): string {
+  const agentList = agents.map((a) => `  - ${a}`).join('\n');
+  return `# litespec configuration
 #
 # Each guardrail flag means TWO things when true:
 #   1. the test command runs during :check / :done
@@ -21,7 +24,12 @@ commands:
 
 # Apps in this project -> drive which doc/conventions/<app> get loaded.
 apps: []
+
+# Target agent(s) litespec is optimised for (see \`litespec agents detect\`).
+agents:
+${agentList}
 `;
+}
 
 export const NOTES_MD = `# notes — litespec parking lot
 

@@ -49,7 +49,7 @@ tasks in `todo.md` should be resolved first — check with the user if unsure.
    ```
    litespec note add "<text>" [--kind followup|idea|input|question] --from <id>
    ```
-   Skip if there are none. (Future: `/ls:ideate` will consume captured ideas.)
+   Skip if there are none.
 
 6. Confirm to the user, and suggest `/ls:next` to continue (e.g. the next child in
    a package).

@@ -8,6 +8,7 @@ import { registerGuardrailsCommand } from '../commands/guardrails.js';
 import { registerDoneCommand } from '../commands/done.js';
 import { registerInstallCommand } from '../commands/install.js';
 import { registerNoteCommand } from '../commands/note.js';
+import { registerAgentsCommand } from '../commands/agents.js';
 
 export function buildProgram(): Command {
   const program = new Command();
@@ -26,6 +27,7 @@ export function buildProgram(): Command {
   registerDoneCommand(program);
   registerInstallCommand(program);
   registerNoteCommand(program);
+  registerAgentsCommand(program);
 
   // Make --json recognised at every level so it can appear after subcommands.
   addJsonEverywhere(program);

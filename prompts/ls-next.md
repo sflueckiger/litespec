@@ -18,7 +18,6 @@ the next thing.
    (or `/ls:pulse` for the full picture), then stop. If **more than one** work is in
    flight, ask the user which to focus on. With one, proceed. Within a package,
    follow `order` to the next unfinished child unless told otherwise.
-   (Future: `/ls:ideate` will consume captured ideas.)
 
 3. **Run the next step** based on the chosen work's `status`, then update status:
 
