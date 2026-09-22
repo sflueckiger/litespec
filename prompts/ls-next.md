@@ -40,6 +40,28 @@ the next thing.
   check) can run unattended; implementation is never triggered without an explicit
   `/ls:go`. `--auto` also stops at any human task or a failed `:check`.
 
+## --auto <pkg> — package design phase
+
+When `--auto <pkg>` is given, drive the **entire design phase** for the package:
+
+1. Run `litespec wave-groups <pkg> --json` to get the ordered waves.
+2. For each wave (wave 0 first), for each child id in that wave (sequentially):
+   a. Run `litespec status <id> --json` to check the child's current status.
+   b. If status is `checked`, `implemented`, or `done` — skip it.
+   c. Otherwise run brief → impact → todo → `:check` for this child.
+      - Stop on any `:check` failure; report which child failed and why; do NOT
+        continue to the next child.
+3. After all children reach `checked` — present the **review gate**:
+   - Run `litespec package-status <pkg>` for the summary table.
+   - Print each child's `impact.md` and `todo.md` inline (full content, not a
+     summary) so the user can read every design decision before approving.
+   - Say: "All N children are checked. Review the designs above, then run
+     `/ls:go --auto <pkg>` to proceed to implementation."
+   - **STOP** — do not proceed to `:go` without explicit user action.
+
+For parallel implementation of independent children, run `/ls:go --auto <pkg>` —
+it dispatches each wave's independent children as concurrent worktree workers.
+
 ## Context budget
 
 Scopefile to decide; then only the single chosen work + `doc/` for its tagged

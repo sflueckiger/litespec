@@ -10,6 +10,11 @@ import { registerDoneCommand } from '../commands/done.js';
 import { registerInstallCommand } from '../commands/install.js';
 import { registerNoteCommand } from '../commands/note.js';
 import { registerAgentsCommand } from '../commands/agents.js';
+import { registerWaveGroupsCommand } from '../commands/wave-groups.js';
+import { registerPackageStatusCommand } from '../commands/package-status.js';
+import { registerRunHeadlessCommand } from '../commands/run-headless.js';
+import { registerWaveRunCommand } from '../commands/wave-run.js';
+import { registerCoordinatorMergeCommand } from '../commands/coordinator-merge.js';
 
 export function buildProgram(): Command {
   const program = new Command();
@@ -29,6 +34,11 @@ export function buildProgram(): Command {
   registerInstallCommand(program);
   registerNoteCommand(program);
   registerAgentsCommand(program);
+  registerWaveGroupsCommand(program);
+  registerPackageStatusCommand(program);
+  registerRunHeadlessCommand(program);
+  registerWaveRunCommand(program);
+  registerCoordinatorMergeCommand(program);
 
   // Make --json recognised at every level so it can appear after subcommands.
   addJsonEverywhere(program);

@@ -16,8 +16,10 @@ The load-bearing split is **deterministic core vs. judgement**:
 - `src/cli/index.ts` — Commander wiring + global `--json`; registers each command.
 - `src/commands/*` — one `registerXCommand(program)` per file: `scaffold`, `new`,
   `draft`, `status`, `index`, `guardrails`, `done`, `install`, `note`, `agents`
-  (`agents detect` reports which agents a repo shows signals for). `scaffold
-  --agents <list>` persists the chosen target agent(s) into `litespec.yaml`.
+  (`agents detect` reports which agents a repo shows signals for), and batch
+  execution plumbing: `wave-groups`, `wave-run`, `coordinator-merge`,
+  `package-status`, `run-headless`. `scaffold --agents <list>` persists the
+  chosen target agent(s) into `litespec.yaml`.
 - `src/core/*` — the reusable mechanics: `schemas` (zod), `frontmatter`,
   `discover`, `scopefile` (index generator), `config`, `guardrails`, `paths`,
   `templates`, `output`, `debrief` (renders the `:done` audit record), `agents`
@@ -32,6 +34,20 @@ The load-bearing split is **deterministic core vs. judgement**:
   powers `npm run dev`.
 - `prompts/ls-*.md` — the `/ls:*` directives (judgement); installed into an agent
   by `litespec install`.
+
+## Batch execution subsystem
+The batch execution layer lets `/ls:next --auto <pkg>` and `/ls:go --auto <pkg>`
+drive an entire package lifecycle automatically. It is built from three
+cooperating pieces: the **wave engine** (`src/core/wave-engine.ts`) spawns each
+wave's children concurrently in isolated git worktrees and streams prefixed
+output; the **coordinator** (`src/core/coordinator.ts`) merges the resulting
+branches back to main optimistically, halting on regressions or unresolvable
+conflicts; the **headless agent registry** (`src/core/agents.ts`,
+`headlessRun`) maps each supported agent id to the argv needed to invoke it
+non-interactively. The plumbing commands (`wave-groups`, `wave-run`,
+`coordinator-merge`, `package-status`, `run-headless`) expose these as CLI
+primitives so the prompt skills can call them via `--json`. See
+[batch-execution.md](./batch-execution.md) for the full user guide.
 
 ## Interactions
 Prompts never do file moves or index regeneration by hand — they **call the CLI**

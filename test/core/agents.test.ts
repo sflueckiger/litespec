@@ -42,6 +42,14 @@ describe('agent registry', () => {
     expect(getAgent('codex').render('# /ls:work\nsee /ls:next')).toBe('# /ls-work\nsee /ls-next');
     expect(getAgent('codex').render('plain body, no invocation')).toBe('plain body, no invocation');
   });
+
+  it('claude headlessRun returns correct argv', () => {
+    expect(getAgent('claude').headlessRun('hello world')).toEqual(['claude', '-p', 'hello world']);
+  });
+
+  it('codex headlessRun returns correct argv', () => {
+    expect(getAgent('codex').headlessRun('hello world')).toEqual(['codex', 'exec', 'hello world']);
+  });
 });
 
 describe('detectAgents', () => {

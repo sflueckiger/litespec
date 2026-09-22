@@ -24,6 +24,8 @@ export interface AgentTarget {
   note: string;
   /** Project-relative path signals — any one present means the repo uses this agent. */
   detect: string[];
+  /** Return the argv array to spawn this agent headlessly with a prompt string. */
+  headlessRun: (prompt: string) => string[];
 }
 
 export const AGENTS: Record<string, AgentTarget> = {
@@ -34,6 +36,7 @@ export const AGENTS: Record<string, AgentTarget> = {
     render: (c) => c, // Claude prompts are already Claude-native → passthrough
     note: 'Invoke as /ls:<name> in Claude Code.',
     detect: ['.claude', 'CLAUDE.md'],
+    headlessRun: (prompt) => ['claude', '-p', prompt],
   },
   codex: {
     id: 'codex',
@@ -42,6 +45,7 @@ export const AGENTS: Record<string, AgentTarget> = {
     render: (c) => c.replace(/\/ls:/g, '/ls-'), // Claude /ls:work → Codex /ls-work
     note: 'Invoke as /ls-<name> in Codex.',
     detect: ['AGENTS.md', '.codex'],
+    headlessRun: (prompt) => ['codex', 'exec', prompt],
   },
 };
 

@@ -28,6 +28,7 @@ export const WorkFrontmatter = z.object({
   apps: z.array(z.string()).default([]),
   package: z.string().optional(),
   order: z.number().int().optional(),
+  deps: z.array(z.string()).optional(),
   desc: z.string().default(''),
   covers: z.array(z.number().int()).optional(), // backlog note #ids this work was created to cover
 });

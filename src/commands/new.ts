@@ -45,6 +45,7 @@ export function registerNewCommand(program: Command): void {
     .option('--package <id>', 'place under an existing package')
     .option('--order <n>', 'order within the package', (v) => parseInt(v, 10))
     .option('--covers <ids>', 'comma-separated backlog note #ids this work covers (resolved now)', '')
+    .option('--deps <ids>', 'comma-separated sibling work ids this work depends on (requires --package)', '')
     .action((name: string, opts, sub: Command) => {
       const root = requireRoot();
       const slug = slugify(name);
@@ -54,6 +55,10 @@ export function registerNewCommand(program: Command): void {
         .split(',')
         .map((s: string) => parseInt(s.trim(), 10))
         .filter((n: number) => !Number.isNaN(n));
+      const deps = opts.deps
+        .split(',')
+        .map((s: string) => s.trim())
+        .filter(Boolean);
 
       // Validate covered note ids exist before writing anything, so a bad id fails
       // cleanly rather than half-creating the work.
@@ -65,12 +70,31 @@ export function registerNewCommand(program: Command): void {
         }
       }
 
+      if (deps.length && !opts.package) {
+        throw new Error('--deps requires --package');
+      }
+
       if (opts.package) {
         const pkgFile = path.join(root.wip, opts.package, 'package.md');
         if (!fs.existsSync(pkgFile)) {
           throw new Error(
             `No package "${opts.package}" in wip/. Create it with \`ls new package\` first.`,
           );
+        }
+
+        // Validate deps are existing sibling ids in the package directory.
+        if (deps.length) {
+          const pkgDir = path.join(root.wip, opts.package);
+          const siblingIds = fs
+            .readdirSync(pkgDir, { withFileTypes: true })
+            .filter((d) => d.isDirectory())
+            .map((d) => d.name);
+          const unknown = deps.filter((d: string) => !siblingIds.includes(d));
+          if (unknown.length) {
+            throw new Error(
+              `Unknown dep(s): ${unknown.join(', ')} — must be sibling works in package ${opts.package}`,
+            );
+          }
         }
       }
 
@@ -88,6 +112,7 @@ export function registerNewCommand(program: Command): void {
         apps,
         package: opts.package,
         order: opts.order,
+        deps: deps.length ? deps : undefined,
         desc: '',
         covers: covers.length ? covers : undefined,
       });
