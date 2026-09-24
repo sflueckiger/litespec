@@ -1,6 +1,6 @@
 {
   "name": "litespec",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "A super lightweight, spec-driven workflow for AI-assisted development — a leaner alternative to OpenSpec that keeps context small and prevents architecture drift.",
   "type": "module",
   "bin": {

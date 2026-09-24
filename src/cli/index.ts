@@ -15,6 +15,7 @@ import { registerPackageStatusCommand } from '../commands/package-status.js';
 import { registerRunHeadlessCommand } from '../commands/run-headless.js';
 import { registerWaveRunCommand } from '../commands/wave-run.js';
 import { registerCoordinatorMergeCommand } from '../commands/coordinator-merge.js';
+import { registerBackfillCommand } from '../commands/backfill.js';
 
 export function buildProgram(): Command {
   const program = new Command();
@@ -39,6 +40,7 @@ export function buildProgram(): Command {
   registerRunHeadlessCommand(program);
   registerWaveRunCommand(program);
   registerCoordinatorMergeCommand(program);
+  registerBackfillCommand(program);
 
   // Make --json recognised at every level so it can appear after subcommands.
   addJsonEverywhere(program);

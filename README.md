@@ -6,9 +6,6 @@ for this project) — built so that working on a large app **doesn't** balloon t
 agent's context or burn tokens, and with an explicit spine to stop architecture &
 convention drift.
 
-> Status: early. The CLI core and the core-loop prompts work; `onboard`, `ideate`,
-> and `sync-docs` are next.
-
 ## Why
 
 Spec-driven setups tend to bloat: agents read whole spec trees to find the small
@@ -28,7 +25,7 @@ that index lean and the traversal lazy.
 
 ## Core ideas
 
-- **The scopefile** — a generated index of everything, `header + one-line desc +
+- **The scopefile** — a generated index of everything: `header + one-line desc +
   link`. Read first; the source of truth is per-file frontmatter, so it never drifts.
 - **Three layers** (all under a single `litespec/` dir) — `doc/` (how it's built:
   architecture + conventions), `scope/` (what's implemented: result specs),
@@ -42,20 +39,21 @@ that index lean and the traversal lazy.
 ## The loop
 
 ```
-ls:work   →  create a work (or split a big task into a package)
-ls:next   →  drive to the next step  (--auto chains, but stops before :go)
-ls:check  →  gate: no conflict, no convention break, passes the small-model test
-ls:go     →  implement (execute the plan; add required tests)
-ls:done   →  promote the result spec, update docs, archive, reindex
+ls:ideate  →  shape a rough idea into a crisp brief (conversational, no code)
+ls:work    →  create a work (or split a big task into a package)
+ls:next    →  drive to the next step  (--auto chains, but stops before :go)
+ls:check   →  gate: no conflict, no convention break, passes the small-model test
+ls:go      →  implement (execute the plan; add required tests)
+ls:done    →  promote the result spec, update docs, archive, reindex
+ls:pulse   →  see what's in flight + the backlog at a glance
+ls:ask     →  answer a codebase question from the scopefile first, gated deep dive
 ```
 
-## How it's built
+For packages: `ls:next --auto <pkg>` drives the full design phase; `ls:go --auto
+<pkg>` implements all children — dispatching independent waves as parallel git
+worktree workers and merging via the coordinator.
 
-- A tiny **`ls` CLI** (TypeScript/Node) does all the *deterministic* mechanics —
-  scaffolding, index regeneration, status flips, running guardrails. Every command
-  offers `--json` for agents.
-- **Prompt files** (agent-agnostic markdown) do the *judgement* and shell out to
-  the CLI. This split is litespec's own token-burn strategy applied to itself.
+## Getting started
 
 ```bash
 # one-time: build and put `litespec` on your PATH
@@ -67,8 +65,29 @@ litespec install         # install the /ls:* commands into your agent (Claude Co
 litespec --help
 ```
 
-Then run `/ls:onboard` (or `/ls:work`) in Claude Code. The shell binary is
-`litespec`; the agent slash-commands are `/ls:*`.
+Then run `/ls:onboard` in Claude Code — it detects your stack and agent, fills
+`doc/architecture.md` and `doc/conventions/`, and wires up the guardrails.
+
+**Brownfield project?** `/ls:onboard` handles that too (Mode A: bootstrap from
+reality). After onboarding, run `/ls:backfill` to survey your existing codebase
+and create minimal done-specs for features already built — so the AI doesn't
+re-propose them and has a reference point for deep dives.
+
+## Multi-agent support
+
+litespec works with **Claude Code** (default) and **Codex**. The agent registry
+maps each agent to its command directory and headless-run argv. `litespec agents
+detect` sniffs the repo for signals and proposes the right target; `litespec
+install` renders the prompts for the configured agent(s).
+
+## How it's built
+
+- A tiny **`litespec` CLI** (TypeScript/Node) does all *deterministic* mechanics —
+  scaffolding, index regeneration, status flips, running guardrails, batch
+  execution plumbing (`wave-groups`, `wave-run`, `coordinator-merge`,
+  `package-status`, `run-headless`). Every command offers `--json` for agents.
+- **Prompt files** (agent-agnostic markdown) do the *judgement* and shell out to
+  the CLI. This split is litespec's own token-burn strategy applied to itself.
 
 Everything litespec manages lives under a single `litespec/` directory (led by
 `litespec.yaml`), so it stays out of the way of your app's own files.

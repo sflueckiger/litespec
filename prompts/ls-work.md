@@ -48,12 +48,17 @@ the user opens the next level.
    - **Why** — the problem / motivation.
    - **What** — the result to achieve, in outcome terms (not implementation).
    Set the `desc:` frontmatter to a one-line summary (this is what the index shows).
+   Then run `litespec index` to refresh the scopefile with the correct description
+   (`litespec new` reindexes at creation time before the desc is filled, so this
+   second call is what makes the description visible immediately).
 
 4. **Large task → a package of sibling works:**
    - Propose the split to the user (the list of small child works) and get approval.
    - `litespec new package "<name>" --title "<title>"`, then for each child:
      `litespec new work "<child>" --package <package-id> --order <n> --apps <...>`
    - **Batch-write the brief for every child up front** (briefs are short & cheap).
+     After writing all child briefs and their `desc:` fields, run `litespec index`
+     once to refresh the scopefile with the correct descriptions.
    - Do NOT write impact/todo yet — those stay lazy, one work at a time.
    - `--covers <ids>` works on any child too — put it on the child that actually
      delivers the covered note.
