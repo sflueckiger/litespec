@@ -15,6 +15,24 @@ Agents traverse a small, generated **index** (`scopefile`) first, and open a ful
 document only when they actually need it. Everything else follows from keeping
 that index lean and the traversal lazy.
 
+## Does it actually save tokens?
+
+A small head-to-head eval ([`eval/`](eval/)) has Claude Code build the *same* app
+from scratch — a Node CLI todo manager — using litespec vs OpenSpec, measured
+headless. Across **3 trials each** (Sonnet 4.6, both frameworks producing apps that
+pass their tests 3/3):
+
+| | litespec | OpenSpec | diff |
+| --- | --- | --- | --- |
+| Cost (USD) | **$1.03** | $1.52 | **−33%** |
+| Total tokens | **1.93M** | 2.73M | **−29%** |
+| Wall-clock time | **281 s** | 372 s | **−25%** |
+
+> ⚠️ **This is a deliberately limited eval** — one small app, one model, one machine,
+> three runs. LLM runs are noisy (prompt-cache warmth, API latency, sampling), so treat
+> these as a directional smoke test of the "keep context small" idea, **not** a rigorous
+> benchmark. Run it yourself: `./eval/run-eval.sh` — see [`eval/README.md`](eval/README.md).
+
 ## Goals
 
 1. **Reduce architecture & convention drift** — standardise *how* the codebase is
